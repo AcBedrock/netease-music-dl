@@ -1,0 +1,35 @@
+name: Download NetEase Music
+
+on:
+  workflow_dispatch:
+    inputs:
+      song:
+        description: "NetEase Cloud Music song URL, share text, or numeric ID (e.g. 2098860563)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Download song
+        env:
+          SONG: ${{ inputs.song }}
+        run: python netease_music_dl.py "$SONG" -o dist
+      - name: Upload music artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: netease-music
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
